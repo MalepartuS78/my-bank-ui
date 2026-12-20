@@ -17,12 +17,17 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [offline, setOffline] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
     fetchState()
-      .then((data) => { setState(data); setOffline(false) })
-      .catch(() => {
-        // Сети нет или сервер упал — падаем на мок, чтобы PWA жил офлайн.
+      .then((data) => {
+        setState(data)
+        setOffline(false)
+        setErrorMsg('')
+      })
+      .catch((err) => {
+        console.error('[bank] fetchState failed:', err)
         const tx = mockState.transactions
         const debt = tx.reduce((s, t) =>
           t.type === 'withdrawal' ? s + t.amount :
@@ -34,6 +39,7 @@ export default function App() {
           creditLine: mockState.creditLine, transactions: tx,
         })
         setOffline(true)
+        setErrorMsg(err && err.message ? err.message : 'офлайн')
       })
       .finally(() => setLoading(false))
   }, [])
@@ -44,8 +50,11 @@ export default function App() {
       const fresh = await sendAction(action, amount)
       setState(fresh)
       setOffline(false)
-    } catch (e) {
+      setErrorMsg('')
+    } catch (err) {
+      console.error('[bank] sendAction failed:', err)
       setOffline(true)
+      setErrorMsg(err && err.message ? err.message : 'офлайн')
     } finally {
       setBusy(false)
     }
@@ -64,7 +73,11 @@ export default function App() {
       <header className="px-6 py-5 border-b border-granite-700 flex items-center gap-3">
         <div className="w-9 h-9 rounded-lg bg-steel flex items-center justify-center font-bold text-limestone">МБ</div>
         <h1 className="text-lg font-semibold tracking-wide text-limestone">Личный банк</h1>
-        {offline && <span className="ml-auto text-xs text-rust">офлайн</span>}
+        {offline && (
+          <span className="ml-auto text-xs text-rust" title={errorMsg}>
+            офлайн{errorMsg ? `: ${errorMsg}` : ''}
+          </span>
+        )}
       </header>
 
       <main className="flex-1 px-6 py-8 overflow-y-auto">
