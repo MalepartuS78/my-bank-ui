@@ -3,13 +3,12 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  base: '/my-bank-ui/',
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      devOptions: {
-        enabled: true
-      },
+      devOptions: { enabled: true },
       includeAssets: ['icons/mb.svg'],
       manifest: {
         name: 'Личный банк',
@@ -19,7 +18,8 @@ export default defineConfig({
         background_color: '#1a1a1a',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
+        start_url: '/my-bank-ui/',
+        scope: '/my-bank-ui/',
         icons: [
           {
             src: 'icons/mb.svg',
